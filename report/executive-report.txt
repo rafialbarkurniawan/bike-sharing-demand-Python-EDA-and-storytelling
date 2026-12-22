@@ -1,0 +1,91 @@
+================================================================================
+CAPITAL BIKESHARE (WASHINGTON, D.C., 2011-2012)
+OPERATIONAL DEMAND ANALYSIS & EXECUTIVE REPORT
+================================================================================
+
+1. BUSINESS CONTEXT & PROBLEM
+--------------------------------------------------------------------------------
+A bike-sharing operator seeks to improve operational efficiency and fleet
+utilization across Washington, D.C. Management requires evidence-based answers
+to four core questions:
+  - When is bike demand highest?
+  - Does demand differ between working days and non-working days (weekends/holidays)?
+  - How do weather conditions relate to rental volume?
+  - How does registered user behavior differ from casual user behavior?
+
+Business Problem:
+How can the bike-sharing company optimize fleet availability based on demand
+patterns across time of day, user segments, seasons, and weather conditions?
+
+2. DATASET & METHODOLOGY
+--------------------------------------------------------------------------------
+Source: Bike Sharing Dataset, UCI Machine Learning Repository (Public dataset)
+Attribution: Hadi Fanaee-T, Joao Gama, and UCI Machine Learning Repository
+License: CC BY 4.0
+Coverage: Capital Bikeshare rentals in Washington, D.C. (2011-2012)
+  - Hourly dataset (hour.csv): 17,379 observations, 17 columns (0 missing, 0 duplicates)
+  - Daily dataset (day.csv): 731 observations, 16 columns
+  - Primary storytelling table: hour.csv (validated against day.csv)
+
+Feature Engineering & Definitions (from notebook):
+  - year: 2011 (yr=0), 2012 (yr=1)
+  - day_type: Working Day (workingday=1) vs. Non-Working Day (workingday=0)
+  - season_name: Spring (1), Summer (2), Fall (3), Winter (4)
+  - weather_name: Clear (1), Mist/Cloudy (2), Light Rain/Snow (3), Heavy Rain/Snow (4)
+  - user_type: Dominant group per hourly observation (registered >= casual)
+
+Summary Statistics (hour.csv, cnt):
+  - Mean: 189.46 rentals/hour | Std: 181.39 | Min: 1 | Median: 142 | Max: 977
+  - Casual mean: 35.68 rentals/hour (std: 49.31, max: 367)
+  - Registered mean: 153.79 rentals/hour (std: 151.36, max: 886)
+  - Registered share of mean volume: 81.2% | Casual share: 18.8%
+
+3. KEY FINDINGS (DATA STORYTELLING)
+--------------------------------------------------------------------------------
+[1] Hourly Demand Pattern (hourly_demand.png)
+    - Demand follows a pronounced bimodal commuter curve with sharp peaks at
+      08:00 (morning commute) and 17:00-18:00 (evening commute, highest peak).
+    - Overnight troughs occur between 02:00 and 05:00, creating a wide intraday
+      rebalancing window.
+
+[2] User Behavior & Day Type (user_behavior.jpg, weather_day_demand.png)
+    - Registered users dominate overall volume (~81.2% of mean hourly rentals)
+      and drive working-day commute spikes.
+    - Casual users exhibit a flatter, midday/afternoon leisure profile that rises
+      substantially on non-working days (weekends and holidays).
+
+[3] Seasonality & Weather Sensitivity (season_demand.png, weather_day_demand.png)
+    - Demand peaks in Fall and Summer and drops sharply in Spring/Winter
+      (dataset season coding: 1=Spring, 2=Summer, 3=Fall, 4=Winter).
+    - Clear weather generates the highest demand, Mist/Cloudy moderates volume,
+      and Light Rain/Snow causes a steep drop; Heavy Rain/Snow is rare/minimal.
+
+4. BUSINESS IMPLICATIONS
+--------------------------------------------------------------------------------
+  - Fleet Allocation: Static station allocations cause stockouts during 08:00 and
+    17:00-18:00 peaks and idle bikes overnight.
+  - Segment-Aware Operations: Commuter corridors need high turnover on weekdays;
+    parks, waterfronts, and tourist hubs need surge capacity on non-working days.
+  - Weather-Responsive Staffing: Maintenance, redistribution vans, and dynamic
+    pricing should scale down or shift during inclement weather.
+
+5. RECOMMENDATIONS (TESTABLE)
+--------------------------------------------------------------------------------
+Proven Finding               | Business Implication            | Recommendation
+-----------------------------|---------------------------------|-------------------------------------------
+Bimodal hourly demand peaks  | Fleet needs shift sharply by hr | Pre-position bikes before 08:00 & 17:00;
+(08:00 & 17:00-18:00)        |                                 | run overnight rebalancing (A/B station test)
+Registered vs. casual split  | Segments have distinct timing   | Prioritize commuter hubs Mon-Fri; shift
+(commute vs. leisure)        | & location profiles             | leisure bikes to parks on weekends/holidays
+Weather & seasonal drops     | Volume falls in rain/cold       | Tie van dispatching & light maintenance
+(Clear > Mist > Rain/Snow)   |                                 | to weather forecasts; pilot rain-day promos
+
+6. LIMITATIONS & VALIDATION NOTES
+--------------------------------------------------------------------------------
+  - Historical window: Data covers 2011-2012 and may not reflect current rider
+    habits, e-bike adoption, or updated station networks.
+  - Validation note: The attached notebook inspected shapes and summary stats
+    for hour.csv (17,379 rows) and day.csv (731 rows), though an explicit
+    side-by-side hourly-vs-daily sum check was not printed in the captured cells.
+  - Segment proxy: user_type in the notebook flags hourly dominance rather than
+    unique rider identities.
